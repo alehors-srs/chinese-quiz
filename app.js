@@ -812,7 +812,45 @@ const addTranslationInput = document.getElementById('add-translation');
 const addConfirmBtn = document.getElementById('add-confirm-btn');
 const addCancelBtn = document.getElementById('add-cancel-btn');
 const addStatus = document.getElementById('add-status');
+const addWordMatches = document.getElementById('add-word-matches');
+const addWordMatchesList = document.getElementById('add-word-matches-list');
 let lookupController = null;
+
+function updateAddWordMatches() {
+  const char = normalizeWordField(addCharInput.value);
+  const pinyin = normalizeWordPinyin(addPinyinInput.value).replace(/\s+/g, '');
+  const translations = new Set();
+  const entries = [];
+
+  if (addPreview.style.display === 'flex' && char && pinyin) {
+    for (const word of dictionary) {
+      if (normalizeWordField(word.char) !== char ||
+          normalizeWordPinyin(word.pinyin).replace(/\s+/g, '') !== pinyin) continue;
+
+      const translation = normalizeWordField(word.translation);
+      if (translations.has(translation)) continue;
+      translations.add(translation);
+
+      const item = document.createElement('li');
+      item.textContent = word.translation;
+      entries.push(item);
+    }
+  }
+
+  addWordMatchesList.replaceChildren(...entries);
+  addWordMatches.hidden = entries.length === 0;
+}
+
+function setAddWordPreviewVisible(visible) {
+  addPreview.style.display = visible ? 'flex' : 'none';
+  updateAddWordMatches();
+}
+
+addCharInput.addEventListener('input', () => {
+  addCharOptions.style.display = 'none';
+  updateAddWordMatches();
+});
+addPinyinInput.addEventListener('input', updateAddWordMatches);
 
 addLookupBtn.addEventListener('click', lookupWord);
 addCharInput.addEventListener('keydown', e => {
@@ -821,7 +859,7 @@ addCharInput.addEventListener('keydown', e => {
 
 addCancelBtn.addEventListener('click', () => {
   lookupController?.abort();
-  addPreview.style.display = 'none';
+  setAddWordPreviewVisible(false);
   addCharOptions.style.display = 'none';
   addCharOptions.innerHTML = '';
   addCharInput.value = '';
@@ -839,200 +877,142 @@ async function lookupWord() {
   if (!charVal) {
     addStatus.textContent = 'Введите иероглиф или русское слово';
     addStatus.className = 'add-status error';
-    addPreview.style.display = 'none';
+    setAddWordPreviewVisible(false);
     addCharOptions.style.display = 'none';
     addCharOptions.innerHTML = '';
     return;
   }
 
-  const isChineseInput = /[\u4e00-\u9fff]/.test(charVal);
+  const isChineseInput = /\p{Script=Han}/u.test(charVal);
+  const direction = isChineseInput ? 'zh-ru' : 'ru-zh';
 
-  // Hide options from previous search
+  setAddWordPreviewVisible(false);
   addCharOptions.style.display = 'none';
-  addCharOptions.innerHTML = '';
+  addCharOptions.replaceChildren();
+  addStatus.textContent = '';
+  addStatus.className = 'add-status';
+
+  if (charVal.length > 100) {
+    addStatus.textContent = 'Введите слово или выражение длиной не более 100 символов.';
+    addStatus.className = 'add-status error';
+    return;
+  }
 
   const controller = new AbortController();
   lookupController = controller;
   let timedOut = false;
   addLookupBtn.disabled = true;
   addLookupBtn.textContent = 'Определяю…';
-  addStatus.textContent = '';
-  addStatus.className = 'add-status';
-
   const timeoutId = setTimeout(() => {
     timedOut = true;
     controller.abort();
   }, 20_000);
 
   try {
-    if (isChineseInput) {
-      // Проверяем полное совпадение только после заполнения пиньиня и перевода.
-      let pinyinVal = '';
-      if (typeof pinyinPro !== 'undefined') {
-        pinyinVal = pinyinPro.pinyin(charVal, { toneType: 'symbol', type: 'array' }).join('');
-      }
+    const options = await fetchWordOptions(charVal, direction, controller.signal);
+    if (controller.signal.aborted || addCharInput.value.trim() !== charVal) return;
 
-      let translationVal = '';
-      try {
-        const apiUrl = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(charVal) + '&langpair=zh-CN|ru';
-        const resp = await fetch(apiUrl, { signal: controller.signal });
-        const data = await resp.json();
-        if (data && data.responseData && data.responseData.translatedText) {
-          translationVal = data.responseData.translatedText;
-        }
-      } catch (e) {
-        if (controller.signal.aborted) return;
-        console.log('Translation API error:', e);
-      }
-
-      if (controller.signal.aborted) return;
-
-      addPinyinInput.value = pinyinVal || '';
-      addTranslationInput.value = translationVal || '';
-      addPreview.style.display = 'flex';
-
-      if (!pinyinVal && !translationVal) {
-        addStatus.textContent = 'Не удалось определить автоматически — заполните поля вручную.';
-        addStatus.className = 'add-status error';
-      } else if (!pinyinVal) {
-        addStatus.textContent = 'Пиньинь не определён — заполните вручную.';
-        addStatus.className = 'add-status error';
-      } else if (!translationVal) {
-        addStatus.textContent = 'Перевод не получен — заполните вручную.';
-        addStatus.className = 'add-status error';
-      } else {
-        addStatus.textContent = 'Проверьте и при необходимости отредактируйте поля.';
-        addStatus.className = 'add-status loading';
-      }
-      addPinyinInput.focus();
-      return;
-    }
-
-    // Russian (or non-Chinese) input — translate ru -> zh and show options
-    addPreview.style.display = 'none';
-
-    // Translate Russian -> Chinese via MyMemory API
-    const apiUrl = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(charVal) + '&langpair=ru|zh-CN';
-    const resp = await fetch(apiUrl, { signal: controller.signal });
-    const data = await resp.json();
-    if (controller.signal.aborted) return;
-
-    // Collect unique Chinese translations
-    const candidates = [];
-    const seen = new Set();
-
-    // Main translation
-    if (data && data.responseData && data.responseData.translatedText) {
-      const mainText = data.responseData.translatedText;
-      // Split on common separators to get individual words
-      const parts = mainText.split(/[\u4e00-\u9fff]+|[^\u4e00-\u9fff]+/).filter(p => /[\u4e00-\u9fff]/.test(p));
-      // Actually let's use a simpler approach: extract Chinese character sequences
-      const chineseParts = mainText.match(/[\u4e00-\u9fff]+/g) || [];
-      for (const p of chineseParts) {
-        if (!seen.has(p)) { seen.add(p); candidates.push(p); }
-      }
-    }
-
-    // Alternative matches from the API
-    if (data && data.matches) {
-      for (const m of data.matches) {
-        if (m && m.translation) {
-          const chineseParts = m.translation.match(/[\u4e00-\u9fff]+/g) || [];
-          for (const p of chineseParts) {
-            if (!seen.has(p)) { seen.add(p); candidates.push(p); }
-          }
-        }
-      }
-    }
-
-    // Сохраняем варианты с существующим иероглифом: перевод может отличаться.
-    const newCandidates = candidates;
-
-    if (newCandidates.length === 0) {
-      if (candidates.length > 0) {
-        addStatus.textContent = 'Все найденные варианты уже есть в словаре.';
-      } else {
-        addStatus.textContent = 'Не удалось найти китайский перевод. Попробуйте ввести иероглиф вручную.';
-      }
+    const saved = isChineseInput ? savedWordOptions(charVal) : [];
+    const choices = uniqueDictionaryWords([...saved, ...options]).slice(0, 5);
+    if (choices.length > 1) {
+      showAddWordOptions(choices);
+    } else if (choices.length === 1 || isChineseInput) {
+      selectCharOption(choices[0] ?? { char: charVal, pinyin: '', translation: '' });
+    } else {
+      addStatus.textContent = 'Не удалось найти китайский перевод. Попробуйте другое слово.';
       addStatus.className = 'add-status error';
-      return;
     }
-
-    // Get pinyin for each candidate
-    const optionsData = [];
-    for (const c of newCandidates) {
-      let py = '';
-      if (typeof pinyinPro !== 'undefined') {
-        py = pinyinPro.pinyin(c, { toneType: 'symbol', type: 'array' }).join('');
-      }
-      optionsData.push({ char: c, pinyin: py });
+  } catch (error) {
+    if (controller.signal.aborted || addCharInput.value.trim() !== charVal) return;
+    const saved = isChineseInput ? savedWordOptions(charVal).slice(0, 5) : [];
+    if (saved.length > 1) {
+      showAddWordOptions(saved);
+    } else if (isChineseInput) {
+      selectCharOption(saved[0] ?? { char: charVal, pinyin: '', translation: '' });
     }
-
-    // Build options UI
-    addCharOptions.innerHTML = '';
-    const header = document.createElement('div');
-    header.className = 'opt-header';
-    header.textContent = optionsData.length === 1
-      ? 'Найден 1 вариант. Нажмите, чтобы выбрать:'
-      : 'Найдено ' + optionsData.length + ' вариантов. Выберите нужный:';
-    addCharOptions.appendChild(header);
-
-    optionsData.forEach((opt) => {
-      const div = document.createElement('div');
-      div.className = 'add-char-option';
-      div.append(
-        makeElement('div', 'opt-char', opt.char),
-        makeElement('div', 'opt-pinyin', opt.pinyin || '—'),
-        makeElement('div', 'opt-translation', charVal)
-      );
-      div.addEventListener('click', function() { selectCharOption(opt.char, opt.pinyin, charVal); });
-      addCharOptions.appendChild(div);
-    });
-
-    addCharOptions.style.display = 'flex';
-    addStatus.textContent = '';
-    addStatus.className = 'add-status';
-
-    // If only one option, auto-select it
-    if (optionsData.length === 1) {
-      selectCharOption(optionsData[0].char, optionsData[0].pinyin, charVal);
-    }
-  } catch (e) {
-    if (controller.signal.aborted) return;
-    addStatus.textContent = 'Ошибка: ' + e.message;
+    addStatus.textContent = error.message || 'Не удалось получить перевод. Попробуйте ещё раз.';
     addStatus.className = 'add-status error';
-    addPreview.style.display = 'none';
   } finally {
     clearTimeout(timeoutId);
     lookupController = null;
     addLookupBtn.disabled = false;
     addLookupBtn.textContent = 'Определить';
 
-    if (timedOut) {
-      addPreview.style.display = 'none';
+    if (timedOut && addCharInput.value.trim() === charVal) {
       addStatus.textContent = 'Пожалуйста, повторите попытку';
       addStatus.className = 'add-status error';
     }
   }
 }
 
-function selectCharOption(charVal, pinyinVal, russianVal) {
-  // Mark selected option
-  document.querySelectorAll('.add-char-option').forEach(function(el) { el.classList.remove('selected'); });
+function savedWordOptions(char) {
+  const key = normalizeWordField(char);
+  return dictionary.filter(word => normalizeWordField(word.char) === key)
+    .map(word => ({ char, pinyin: word.pinyin, translation: word.translation }));
+}
 
-  // Set the char input to the selected Chinese character
-  addCharInput.value = charVal;
+async function fetchWordOptions(query, direction, signal) {
+  if (!SITE_CONFIG.aiApiUrl || !SITE_CONFIG.aiSiteId) {
+    throw new Error('Не указаны настройки DeepSeek.');
+  }
 
-  // Fill pinyin and translation
-  addPinyinInput.value = pinyinVal || '';
-  addTranslationInput.value = russianVal || '';
+  const url = new URL('/dictionary/lookup', SITE_CONFIG.aiApiUrl);
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    cache: 'no-store',
+    signal,
+    body: JSON.stringify({ site: SITE_CONFIG.aiSiteId, query, direction })
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.code === 'TIMEOUT'
+      ? 'Пожалуйста, повторите попытку'
+      : data?.error || 'Не удалось получить перевод от DeepSeek. Попробуйте ещё раз.');
+  }
+  if (!Array.isArray(data?.options)) {
+    throw new Error('DeepSeek вернул непонятный ответ. Попробуйте ещё раз.');
+  }
+  return data.options.filter(validDictionaryWord);
+}
 
-  // Show the preview form
-  addPreview.style.display = 'flex';
+function showAddWordOptions(options) {
+  const header = makeElement('div', 'opt-header', 'Выберите нужный вариант:');
+  addCharOptions.replaceChildren(header);
+
+  for (const option of options) {
+    const button = makeElement('button', 'add-char-option');
+    button.type = 'button';
+    button.append(
+      makeElement('span', 'opt-char', option.char),
+      makeElement('span', 'opt-pinyin', option.pinyin || '—'),
+      makeElement('span', 'opt-translation', option.translation)
+    );
+    button.addEventListener('click', () => selectCharOption(option));
+    addCharOptions.appendChild(button);
+  }
+
+  addCharOptions.style.display = 'flex';
+}
+
+function selectCharOption({ char, pinyin, translation }) {
+  addCharInput.value = char;
+  addPinyinInput.value = pinyin;
+  addTranslationInput.value = translation;
   addCharOptions.style.display = 'none';
+  setAddWordPreviewVisible(true);
 
-  addStatus.textContent = 'Проверьте и при необходимости отредактируйте поля.';
-  addStatus.className = 'add-status loading';
+  addStatus.className = 'add-status error';
+  if (!pinyin && !translation) {
+    addStatus.textContent = 'Не удалось определить автоматически — заполните поля вручную.';
+  } else if (!pinyin) {
+    addStatus.textContent = 'Пиньинь не определён — заполните вручную.';
+  } else if (!translation) {
+    addStatus.textContent = 'Перевод не получен — заполните вручную.';
+  } else {
+    addStatus.textContent = 'Проверьте и при необходимости отредактируйте поля.';
+    addStatus.className = 'add-status loading';
+  }
   addPinyinInput.focus();
 }
 
@@ -1194,7 +1174,7 @@ async function confirmAddWord() {
       : 'Слово сохранено в Google Sheets. Локальную копию сохранить не удалось.';
     addStatus.className = 'add-status success';
     // Keep the confirmation visible. Do not erase a new entry with a delayed timer.
-    addPreview.style.display = 'none';
+    setAddWordPreviewVisible(false);
     addCharOptions.style.display = 'none';
     addCharOptions.innerHTML = '';
     addCharInput.value = '';
@@ -1272,6 +1252,7 @@ function rebuildWorkingDictionary(focusWord) {
   // Preserve the array reference and every active round; only the dictionary view is rendered.
   const merged = uniqueDictionaryWords([...sharedDictionaryWords, ...local]);
   dictionary.splice(0, dictionary.length, ...merged);
+  updateAddWordMatches();
   renderDictResults(searchDictionary(dictSearch.value), focusWord);
 }
 
