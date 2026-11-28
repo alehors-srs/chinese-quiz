@@ -8,7 +8,7 @@ window.dictionary = [
   {
     "char": "你好",
     "pinyin": "nĭhăo",
-    "translation": "Привет"
+    "translation": "привет"
   },
   {
     "char": "好",
@@ -294,11 +294,6 @@ window.dictionary = [
     "char": "岁",
     "pinyin": "suì",
     "translation": "годы, лета"
-  },
-  {
-    "char": "了",
-    "pinyin": "le",
-    "translation": "завершенность действия"
   },
   {
     "char": "今年",
