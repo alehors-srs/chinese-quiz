@@ -55,17 +55,19 @@ jobs:
       - name: Validate shared code and build this site
         run: |
           python -m unittest discover -s tests -v
-          node --check site-config.js
-          node --check app.js
-          node --check sentences.js
-          node --check sw.js
+          python scripts/build_file_app.py --check
+          python scripts/check_client_js.py
           python scripts/prepare_site.py --output-dir _site
 
       - name: Commit the common code in this repository
         shell: bash
         run: |
           set -euo pipefail
-          git add -- index.html app.css app.js sentences.js sw.js scripts/prepare_site.py scripts/sync_dictionary.py scripts/sync_common.py tests/test_sync_dictionary.py tests/test_common_code.py common-version.json
+          python -B - <<'PY'
+          import subprocess
+          from scripts.sync_common import COMMON_FILES
+          subprocess.run(['git', 'add', '--', *COMMON_FILES, 'common-version.json'], check=True)
+          PY
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
