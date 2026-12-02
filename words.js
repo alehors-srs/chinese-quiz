@@ -1654,5 +1654,50 @@ window.dictionary = [
     "char": "水",
     "pinyin": "shuǐ",
     "translation": "Вода"
+  },
+  {
+    "char": "这么",
+    "pinyin": "zhème",
+    "translation": "Так(так много)"
+  },
+  {
+    "char": "那么",
+    "pinyin": "nàme",
+    "translation": "Так(так много)"
+  },
+  {
+    "char": "季节",
+    "pinyin": "jìjié",
+    "translation": "сезон"
+  },
+  {
+    "char": "春天",
+    "pinyin": "chūntiān",
+    "translation": "весна"
+  },
+  {
+    "char": "夏天",
+    "pinyin": "xiàtiān",
+    "translation": "лето"
+  },
+  {
+    "char": "秋天",
+    "pinyin": "qiūtiān",
+    "translation": "осень"
+  },
+  {
+    "char": "冬天",
+    "pinyin": "dōngtiān",
+    "translation": "зима"
+  },
+  {
+    "char": "暖和",
+    "pinyin": "nuǎnhuo",
+    "translation": "тепло"
+  },
+  {
+    "char": "凉快",
+    "pinyin": "liángkuai",
+    "translation": "прохладно"
   }
 ];
