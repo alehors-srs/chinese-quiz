@@ -1448,7 +1448,7 @@ window.dictionary = [
   {
     "char": "小时",
     "pinyin": "xiǎoshí",
-    "translation": "Час (исп-ся для количества часов"
+    "translation": "Час (исп-ся для количества часов)"
   },
   {
     "char": "床",
@@ -1658,12 +1658,12 @@ window.dictionary = [
   {
     "char": "这么",
     "pinyin": "zhème",
-    "translation": "Так(так много)"
+    "translation": "Так (так много)"
   },
   {
     "char": "那么",
     "pinyin": "nàme",
-    "translation": "Так(так много)"
+    "translation": "Так (так много)"
   },
   {
     "char": "季节",
