@@ -288,7 +288,7 @@ window.dictionary = [
   {
     "char": "几",
     "pinyin": "jǐ",
-    "translation": "сколько?, (до 10)"
+    "translation": "сколько (до 10)"
   },
   {
     "char": "岁",
@@ -318,7 +318,7 @@ window.dictionary = [
   {
     "char": "多",
     "pinyin": "duō",
-    "translation": "много, насколько, (больше 10)"
+    "translation": "много, насколько (больше 10)"
   },
   {
     "char": "大",
@@ -473,7 +473,7 @@ window.dictionary = [
   {
     "char": "号",
     "pinyin": "hào",
-    "translation": "число, (месяца), номер"
+    "translation": "номер, число (месяца)"
   },
   {
     "char": "请",
@@ -803,7 +803,7 @@ window.dictionary = [
   {
     "char": "女朋友",
     "pinyin": "nǚpéngyou",
-    "translation": "девушка, (в отношениях)"
+    "translation": "девушка (в отношениях)"
   },
   {
     "char": "超市",
@@ -873,7 +873,7 @@ window.dictionary = [
   {
     "char": "幺",
     "pinyin": "yāo",
-    "translation": "один, 1, в номере телефона"
+    "translation": "один, 1 (в номере телефона)"
   },
   {
     "char": "现在",
@@ -1148,7 +1148,7 @@ window.dictionary = [
   {
     "char": "小时",
     "pinyin": "xiǎoshí",
-    "translation": "час, (длительность)"
+    "translation": "час (длительность)"
   },
   {
     "char": "白天",
@@ -1163,7 +1163,7 @@ window.dictionary = [
   {
     "char": "读书",
     "pinyin": "dúshū",
-    "translation": "читать, (книгу)"
+    "translation": "читать (книгу)"
   },
   {
     "char": "唱",
