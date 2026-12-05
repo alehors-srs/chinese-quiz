@@ -1396,7 +1396,7 @@ window.dictionary = [
     "translation": "автомобиль, машина"
   },
   {
-    "char": "她们",
+    "char": "他们",
     "pinyin": "tāmen",
     "translation": "Они"
   },
