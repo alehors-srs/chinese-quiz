@@ -57,7 +57,7 @@ window.dictionary = [
   },
   {
     "char": "关系",
-    "pinyin": "guānxi",
+    "pinyin": "guānxì",
     "translation": "связь, отношение"
   },
   {
@@ -82,7 +82,7 @@ window.dictionary = [
   },
   {
     "char": "不客气",
-    "pinyin": "bùkěqi",
+    "pinyin": "bú kèqi",
     "translation": "не стесняйтесь, не за что"
   },
   {
@@ -282,7 +282,7 @@ window.dictionary = [
   },
   {
     "char": "女儿",
-    "pinyin": "nǚ'er",
+    "pinyin": "nǚ’ér",
     "translation": "дочь"
   },
   {
@@ -338,7 +338,8 @@ window.dictionary = [
   {
     "char": "两",
     "pinyin": "liǎng",
-    "translation": "два, оба, 2"
+    "translation": "два, оба, 2",
+    "hskEntryId": "hsk1-两-liǎng"
   },
   {
     "char": "七",
@@ -876,11 +877,6 @@ window.dictionary = [
     "translation": "один, 1 (в номере телефона)"
   },
   {
-    "char": "现在",
-    "pinyin": "xiànzài",
-    "translation": "теперь, сейчас, ныне"
-  },
-  {
     "char": "点",
     "pinyin": "diǎn",
     "translation": "час"
@@ -1077,7 +1073,7 @@ window.dictionary = [
   },
   {
     "char": "医生",
-    "pinyin": "yīsheng",
+    "pinyin": "yīshēng",
     "translation": "врач, доктор"
   },
   {
@@ -1221,11 +1217,6 @@ window.dictionary = [
     "translation": "думать, считать, полагать"
   },
   {
-    "char": "睡觉",
-    "pinyin": "shuìjiào",
-    "translation": "спать, ложиться спать"
-  },
-  {
     "char": "售货员",
     "pinyin": "shòuhuòyuán",
     "translation": "продавец"
@@ -1272,7 +1263,7 @@ window.dictionary = [
   },
   {
     "char": "件",
-    "pinyin": "jià",
+    "pinyin": "jiàn",
     "translation": "сч. сл. для одежды, дел, вещей, документов"
   },
   {
@@ -1318,7 +1309,7 @@ window.dictionary = [
   {
     "char": "睡觉",
     "pinyin": "shuìjiào",
-    "translation": "Спать"
+    "translation": "спать, ложиться спать"
   },
   {
     "char": "哪里",
@@ -1362,13 +1353,8 @@ window.dictionary = [
   },
   {
     "char": "时候",
-    "pinyin": "shíhòu",
+    "pinyin": "shíhou",
     "translation": "Время, промежуток времени, во время"
-  },
-  {
-    "char": "什么时候",
-    "pinyin": "shénmeshíhòu",
-    "translation": "Когда?"
   },
   {
     "char": "正在",
@@ -1379,11 +1365,6 @@ window.dictionary = [
     "char": "知道",
     "pinyin": "zhīdào",
     "translation": "знать"
-  },
-  {
-    "char": "找",
-    "pinyin": "zhǎo",
-    "translation": "искать, разыскивать"
   },
   {
     "char": "开车",
@@ -1478,7 +1459,7 @@ window.dictionary = [
   {
     "char": "什么时候",
     "pinyin": "shénmeshíhòu",
-    "translation": "Когда (когда ты успела?)"
+    "translation": "Когда?, Когда (когда ты успела?)"
   },
   {
     "char": "当",
@@ -1523,12 +1504,12 @@ window.dictionary = [
   {
     "char": "找",
     "pinyin": "zhǎo",
-    "translation": "Найти, искать"
+    "translation": "Найти, искать, разыскивать"
   },
   {
     "char": "现在",
     "pinyin": "xiànzài",
-    "translation": "Сейчас"
+    "translation": "теперь, сейчас, ныне"
   },
   {
     "char": "剧场",
