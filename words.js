@@ -359,7 +359,8 @@ window.dictionary = [
   {
     "char": "会",
     "pinyin": "huì",
-    "translation": "уметь, мочь"
+    "translation": "уметь, мочь",
+    "hskEntryId": "hsk1-会-huì"
   },
   {
     "char": "说",
@@ -879,7 +880,8 @@ window.dictionary = [
   {
     "char": "点",
     "pinyin": "diǎn",
-    "translation": "час"
+    "translation": "час",
+    "hskEntryId": "hsk1-点-diǎn"
   },
   {
     "char": "早上",
@@ -1384,7 +1386,8 @@ window.dictionary = [
   {
     "char": "花",
     "pinyin": "huā",
-    "translation": "цветок"
+    "translation": "цветок",
+    "hskEntryId": "hsk2-花-huā-2"
   },
   {
     "char": "睡",
