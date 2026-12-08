@@ -74,8 +74,29 @@ function initializeNavigation(wordPractice) {
   const initializedSections = new Set();
   const sectionNavigation = document.getElementById('section-navigation');
   const backToSectionsButton = document.getElementById('back-to-sections');
+  const dictionaryMain = document.getElementById('dictionary-main');
+  const dictionaryPanels = document.querySelectorAll('#tab6 > .dictionary-panel');
   let lastSectionButton = null;
   let activeWordPanel;
+
+  function showDictionaryPanel(visiblePanel) {
+    dictionaryPanels.forEach(panel => { panel.hidden = panel !== visiblePanel; });
+  }
+
+  dictionaryMain.querySelectorAll('.dictionary-panel-switch button').forEach(button => {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    const backButton = panel.querySelector('[aria-controls="dictionary-main"]');
+    button.addEventListener('click', () => {
+      showDictionaryPanel(panel);
+      backButton.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
+    backButton.addEventListener('click', () => {
+      showDictionaryPanel(dictionaryMain);
+      button.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
+  });
 
   backToSectionsButton.addEventListener('click', () => {
     wordPractice.pause();
@@ -109,6 +130,7 @@ function initializeNavigation(wordPractice) {
       });
 
       if (sectionId === 'tab-words') wordPractice.resume(activeWordPanel);
+      if (sectionId === 'tab6') showDictionaryPanel(dictionaryMain);
       lastSectionButton = tab;
       home.hidden = true;
       sectionNavigation.hidden = false;
@@ -1767,6 +1789,7 @@ function initializeDictionaryUI({ store, requestSheets, sendWordToSheets, fetchW
   }
 
   const dictSearch = document.getElementById('dict-search');
+  const dictResults = document.getElementById('dict-results');
   const dictEditStatus = document.getElementById('dict-edit-status');
   let wordEditor = null;
 
@@ -1827,7 +1850,23 @@ function initializeDictionaryUI({ store, requestSheets, sendWordToSheets, fetchW
 
   dictSearch.addEventListener('input', (e) => {
     const results = searchDictionary(e.target.value);
+    if (document.activeElement === dictSearch) {
+      const viewport = window.visualViewport;
+      const scrollY = window.scrollY;
+      // Keep both viewport bottoms reachable when the keyboard reduces the visual viewport.
+      const layoutBottom = scrollY > 0 ? scrollY + document.documentElement.clientHeight : 0;
+      const visualBottom = viewport?.pageTop > 0 ? viewport.pageTop + viewport.height : 0;
+      const resultsTop = dictResults.getBoundingClientRect().top + scrollY;
+      // The results end the page, with only the body's bottom padding below them.
+      const bottomPadding = parseFloat(getComputedStyle(document.body).paddingBottom);
+      const minHeight = Math.ceil(Math.max(layoutBottom, visualBottom) - resultsTop - bottomPadding);
+      dictResults.style.minHeight = minHeight > 0 ? `${minHeight}px` : '';
+    }
     renderDictResults(results);
+  });
+
+  dictSearch.addEventListener('blur', () => {
+    dictResults.style.minHeight = '';
   });
 
   function openWordEditor(card, originalWord, focusField = 'char') {
