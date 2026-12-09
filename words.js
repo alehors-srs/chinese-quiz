@@ -1683,5 +1683,65 @@ window.dictionary = [
     "char": "凉快",
     "pinyin": "liángkuai",
     "translation": "прохладно"
+  },
+  {
+    "char": "可以",
+    "pinyin": "kěyǐ",
+    "translation": "дозволено, разрешается"
+  },
+  {
+    "char": "问题",
+    "pinyin": "wèntí",
+    "translation": "вопрос; проблема; тема"
+  },
+  {
+    "char": "打电话",
+    "pinyin": "dǎ diàn huà",
+    "translation": "звонить по телефону"
+  },
+  {
+    "char": "一下",
+    "pinyin": "yíxià",
+    "translation": "обозначает разовое или непродолжительное действие"
+  },
+  {
+    "char": "服务员",
+    "pinyin": "fúwùyuán",
+    "translation": "обслуживающий персонал; официант"
+  },
+  {
+    "char": "早饭",
+    "pinyin": "zǎofàn",
+    "translation": "завтрак"
+  },
+  {
+    "char": "这个",
+    "pinyin": "zhè ge",
+    "translation": "этот, эта"
+  },
+  {
+    "char": "面包",
+    "pinyin": "miànbāo",
+    "translation": "хлеб; булка"
+  },
+  {
+    "char": "鸡蛋",
+    "pinyin": "jīdàn",
+    "translation": "куриное яйцо"
+  },
+  {
+    "char": "先生",
+    "pinyin": "xiānsheng",
+    "translation": "господин; мистер"
+  },
+  {
+    "char": "一半",
+    "pinyin": "yíbàn",
+    "translation": "половина"
+  },
+  {
+    "char": "女士",
+    "pinyin": "nǚshì",
+    "translation": "дама, леди, госпожа, сударыня"
   }
 ];
