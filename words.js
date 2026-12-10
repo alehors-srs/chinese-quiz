@@ -445,7 +445,8 @@ window.dictionary = [
   {
     "char": "本",
     "pinyin": "běn",
-    "translation": "счетное слово, для корешков"
+    "translation": "счетное слово, для корешков",
+    "hskEntryId": "hsk1-本-běn"
   },
   {
     "char": "昨天",
@@ -765,7 +766,8 @@ window.dictionary = [
   {
     "char": "喂",
     "pinyin": "wèi",
-    "translation": "алло!, эй!"
+    "translation": "алло!, эй!",
+    "hskEntryId": "hsk1-喂-wèi"
   },
   {
     "char": "姐姐",
