@@ -1016,11 +1016,6 @@ window.dictionary = [
     "translation": "снаружи"
   },
   {
-    "char": "只",
-    "pinyin": "zhǐ",
-    "translation": "лишь, всего лишь"
-  },
-  {
     "char": "小",
     "pinyin": "xiǎo",
     "translation": "маленький"
@@ -1745,5 +1740,15 @@ window.dictionary = [
     "char": "女士",
     "pinyin": "nǚshì",
     "translation": "дама, леди, госпожа, сударыня"
+  },
+  {
+    "char": "只",
+    "pinyin": "zhī",
+    "translation": "Сч. слово для животных"
+  },
+  {
+    "char": "度",
+    "pinyin": "dù",
+    "translation": "Градус"
   }
 ];
