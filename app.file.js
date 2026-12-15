@@ -76,8 +76,9 @@ function initializeNavigation(wordPractice) {
   const backToSectionsButton = document.getElementById('back-to-sections');
   const dictionaryMain = document.getElementById('dictionary-main');
   const dictionaryPanels = document.querySelectorAll('#tab6 > .dictionary-panel');
+  const wordsMenu = document.getElementById('words-menu');
+  const sentencesMenu = document.getElementById('sentences-menu');
   let lastSectionButton = null;
-  let activeWordPanel;
 
   function showDictionaryPanel(visiblePanel) {
     dictionaryPanels.forEach(panel => { panel.hidden = panel !== visiblePanel; });
@@ -99,6 +100,23 @@ function initializeNavigation(wordPractice) {
   });
 
   backToSectionsButton.addEventListener('click', () => {
+    const wordPanel = wordsMenu?.hidden
+      && document.querySelector('#tab-words.active .word-panel:not([hidden])');
+    const activePanel = wordPanel || (sentencesMenu?.hidden
+      && document.querySelector('#tab9.active .sentences-wrap > section:not([hidden])'));
+    if (activePanel) {
+      const menu = wordPanel ? wordsMenu : sentencesMenu;
+      if (wordPanel) {
+        wordPractice.pause();
+        wordPanel.classList.remove('active');
+      }
+      activePanel.hidden = true;
+      menu.hidden = false;
+      menu.querySelector(`[aria-controls="${activePanel.id}"]`).focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      return;
+    }
+
     wordPractice.pause();
     document.querySelectorAll('.tab-content:not(.word-panel)').forEach(section => {
       section.classList.remove('active');
@@ -129,7 +147,6 @@ function initializeNavigation(wordPractice) {
         section.classList.toggle('active', section.id === sectionId);
       });
 
-      if (sectionId === 'tab-words') wordPractice.resume(activeWordPanel);
       if (sectionId === 'tab6') showDictionaryPanel(dictionaryMain);
       lastSectionButton = tab;
       home.hidden = true;
@@ -140,24 +157,26 @@ function initializeNavigation(wordPractice) {
     });
   });
 
-  // Подразделы слов сохраняют выбранный режим и независимый прогресс.
-  const wordPanelButtons = [...document.querySelectorAll('[data-word-panel]')];
-  wordPanelButtons.forEach(button => {
+  const wordPanels = document.querySelectorAll('#tab-words .word-panel');
+  wordsMenu?.querySelectorAll('[data-word-panel]').forEach(button => {
     button.addEventListener('click', () => {
       const panelId = button.dataset.wordPanel;
-      if (panelId !== activeWordPanel) wordPractice.pause();
-      activeWordPanel = panelId;
-      wordPanelButtons.forEach(item => {
-        const selected = item === button;
-        const panel = document.getElementById(item.dataset.wordPanel);
-        item.setAttribute('aria-pressed', String(selected));
-        panel.hidden = !selected;
-        panel.classList.toggle('active', selected);
+      const panel = document.getElementById(panelId);
+      if (panel.hidden) wordPractice.pause();
+
+      wordsMenu.hidden = true;
+      wordPanels.forEach(item => {
+        const selected = item === panel;
+        item.hidden = !selected;
+        item.classList.toggle('active', selected);
       });
       if (!initializedSections.has(panelId)) {
         wordPractice.showStart(panelId === 'tab2' ? '2' : '');
         initializedSections.add(panelId);
       }
+
+      panel.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
       wordPractice.resume(panelId);
     });
   });
@@ -3273,7 +3292,6 @@ function initializeSentencePractice({ config, snapshot, speakChinese }, panelId,
 }
 
 function initializeSentenceAnalysis(config) {
-  const buttons = [...document.querySelectorAll('[data-practice-panel]')];
   const form = document.getElementById('analysis-form');
   if (!form) return;
   const input = document.getElementById('analysis-input');
@@ -3283,14 +3301,6 @@ function initializeSentenceAnalysis(config) {
   const result = document.getElementById('analysis-result');
   const panel = document.getElementById('practice-analysis');
   let busy = false, pending = null;
-  buttons.forEach(button => button.addEventListener('click', () => {
-    buttons.forEach(item => {
-      const active = item === button;
-      item.setAttribute('aria-pressed', String(active));
-      document.getElementById('practice-' + item.dataset.practicePanel).hidden = !active;
-    });
-    resizeAnalysisInput();
-  }));
   function resizeAnalysisInput() {
     if (!input.getClientRects().length) return;
     input.style.height = 'auto';
@@ -3446,14 +3456,24 @@ function initializeSentenceAnalysis(config) {
       submit.textContent = pending ? 'Продолжить ожидание' : 'Проанализировать';
     }
   });
+
+  return resizeAnalysisInput;
 }
 
-// Подгонка названий переключателей: до двух строк.
-function initializeSentenceMenu() {
-  const menu = document.querySelector('#tab9 .ai-practice-switch');
+function initializeSentenceMenu(resizeAnalysisInput) {
+  const menu = document.getElementById('sentences-menu');
   if (!menu) return;
 
   const labels = [...menu.querySelectorAll('button')].map(button => {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    button.addEventListener('click', () => {
+      menu.hidden = true;
+      panel.hidden = false;
+      panel.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      resizeAnalysisInput?.();
+    });
+
     const label = document.createElement('span');
     label.className = 'ai-practice-label';
     label.textContent = button.textContent.trim();
@@ -3461,6 +3481,7 @@ function initializeSentenceMenu() {
     return label;
   });
 
+  // Подгонка названий переключателей: до двух строк.
   function fitLabels() {
     if (!menu.getClientRects().length) return;
 
@@ -3518,8 +3539,8 @@ function initializeSentenceMenu() {
 function initializeSentences({ config, snapshot, speakChinese }) {
   initializeSentencePractice({ config, snapshot, speakChinese }, 'practice-testing');
   initializeSentencePractice({ config, snapshot, speakChinese }, 'practice-zh-to-ru', 'zh-to-ru');
-  initializeSentenceAnalysis(config);
-  initializeSentenceMenu();
+  const resizeAnalysisInput = initializeSentenceAnalysis(config);
+  initializeSentenceMenu(resizeAnalysisInput);
 }
 
     return { initializeSentences };
