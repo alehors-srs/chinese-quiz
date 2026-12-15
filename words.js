@@ -1750,5 +1750,15 @@ window.dictionary = [
     "char": "度",
     "pinyin": "dù",
     "translation": "Градус"
+  },
+  {
+    "char": "我们",
+    "pinyin": "wǒmen",
+    "translation": "Мы"
+  },
+  {
+    "char": "累",
+    "pinyin": "lèi",
+    "translation": "Уставший"
   }
 ];
