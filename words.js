@@ -1760,5 +1760,15 @@ window.dictionary = [
     "char": "累",
     "pinyin": "lèi",
     "translation": "Уставший"
+  },
+  {
+    "char": "太太",
+    "pinyin": "tàitai",
+    "translation": "госпожа, супруга; жена (уважительно, замужен)"
+  },
+  {
+    "char": "小姐",
+    "pinyin": "xiǎojiě",
+    "translation": "барышня, мисс; девушка (обращение, не замужем); проститутка"
   }
 ];
