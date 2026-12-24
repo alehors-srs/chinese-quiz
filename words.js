@@ -1770,5 +1770,105 @@ window.dictionary = [
     "char": "小姐",
     "pinyin": "xiǎojiě",
     "translation": "барышня, мисс; девушка (обращение, не замужем); проститутка"
+  },
+  {
+    "char": "上",
+    "pinyin": "shàng",
+    "translation": "верх; ехать на чем-то, садиться в транспорт"
+  },
+  {
+    "char": "火车",
+    "pinyin": "huǒchē",
+    "translation": "поезд"
+  },
+  {
+    "char": "开",
+    "pinyin": "kāi",
+    "translation": "отправляться"
+  },
+  {
+    "char": "有的",
+    "pinyin": "yǒude",
+    "translation": "некоторые"
+  },
+  {
+    "char": "中午",
+    "pinyin": "zhōngwǔ",
+    "translation": "полдень"
+  },
+  {
+    "char": "听见",
+    "pinyin": "tīngjiàn",
+    "translation": "услышать"
+  },
+  {
+    "char": "不要",
+    "pinyin": "búyào",
+    "translation": "не надо"
+  },
+  {
+    "char": "说话",
+    "pinyin": "shuōhuà",
+    "translation": "говорить, разговаривать"
+  },
+  {
+    "char": "听",
+    "pinyin": "tīng",
+    "translation": "слушать"
+  },
+  {
+    "char": "哪些",
+    "pinyin": "nǎxiē",
+    "translation": "какие"
+  },
+  {
+    "char": "明年",
+    "pinyin": "míngnián",
+    "translation": "следующий год"
+  },
+  {
+    "char": "中学",
+    "pinyin": "zhōngxué",
+    "translation": "средняя школа"
+  },
+  {
+    "char": "小学",
+    "pinyin": "xiǎoxué",
+    "translation": "начальная школа"
+  },
+  {
+    "char": "中学生",
+    "pinyin": "zhōngxuéshēng",
+    "translation": "ученик средней школы"
+  },
+  {
+    "char": "小学生",
+    "pinyin": "xiǎoxuéshēng",
+    "translation": "ученик младшей школы"
+  },
+  {
+    "char": "上学",
+    "pinyin": "shàngxué",
+    "translation": "начинать занятия, быть на занятиях"
+  },
+  {
+    "char": "她们",
+    "pinyin": "tāmen",
+    "translation": "они (только женщины)"
+  },
+  {
+    "char": "它们",
+    "pinyin": "tāmen",
+    "translation": "они (неодушевлённые предметы или животные)"
+  },
+  {
+    "char": "晚",
+    "pinyin": "wǎn",
+    "translation": "Поздний"
+  },
+  {
+    "char": "有些",
+    "pinyin": "yǒuxiē",
+    "translation": "некоторые, кое-какие; несколько, немного"
   }
 ];
